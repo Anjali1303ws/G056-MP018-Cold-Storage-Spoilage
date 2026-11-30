@@ -48,3 +48,34 @@ def test_prediction_rejects_invalid_power_cuts():
 
     assert response.status_code == 422
 
+def test_prediction_rejects_low_bag_weight():
+    payload = {
+        "storage_days": 30,
+        "temp_set_c": 4,
+        "humidity_pct": 85,
+        "power_cuts_hours": 5,
+        "bag_weight_kg": 10,
+        "door_openings_per_day": 10,
+        "crop": "apple",
+        "chamber": "Chamber 1"
+    }
+
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 422
+
+
+def test_prediction_rejects_extra_field():
+    payload = {
+        "storage_days": 30,
+        "temp_set_c": 4,
+        "humidity_pct": 85,
+        "power_cuts_hours": 5,
+        "bag_weight_kg": 50,
+        "door_openings_per_day": 10,
+        "crop": "apple",
+        "chamber": "Chamber 1",
+        "unexpected_field": "test"
+    }
+
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 422
